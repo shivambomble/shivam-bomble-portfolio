@@ -4,6 +4,7 @@ export const personalInfo = {
   bio: "As a self-motivated and tech-savvy individual, I have always been passionate about computer software and coding languages. My keen interest in statistics and mathematics has allowed me to excel in data science, particularly artificial intelligence and machine learning.",
   location: "Bangalore, India",
   email: "shivamvbomble@gmail.com",
+  resume: "https://drive.google.com/file/d/17Dt9oxt2LndXItZI9btADvh7PaGC_Avt/view?usp=sharing",
   social: {
     github: "https://github.com/shivambomble",
     linkedin: "https://www.linkedin.com/in/shivambomble/",

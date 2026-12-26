@@ -98,7 +98,7 @@ const COMMANDS = {
       { t: "hl", v: "  Downloading resume..." },
       { t: "dim", v: "  Opening in new tab" },
     ],
-    action: () => window.open("https://drive.google.com/file/d/17Dt9oxt2LndXItZI9btADvh7PaGC_Avt/view?usp=sharing", "_blank"),
+    action: () => window.open(personalInfo.resume, "_blank"),
   },
   "sudo hire me": {
     output: [
@@ -243,7 +243,7 @@ export default function Terminal() {
             LinkedIn
           </a>
           <a
-            href="https://drive.google.com/file/d/17Dt9oxt2LndXItZI9btADvh7PaGC_Avt/view?usp=sharing"
+            href={personalInfo.resume}
             target="_blank"
             rel="noopener noreferrer"
             className="tp-header-link tp-header-resume"

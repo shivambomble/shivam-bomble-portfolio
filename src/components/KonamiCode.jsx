@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import isEditable from "../utils/isEditable";
 
@@ -11,6 +11,7 @@ const SEQUENCE = [
 export default function KonamiCode() {
   const [unlocked, setUnlocked] = useState(false);
   const [position, setPosition] = useState(0);
+  const hideTimerRef = useRef(null);
 
   const handleKey = useCallback(
     (e) => {
@@ -20,7 +21,8 @@ export default function KonamiCode() {
         const next = position + 1;
         if (next === SEQUENCE.length) {
           setUnlocked(true);
-          setTimeout(() => setUnlocked(false), 4000);
+          clearTimeout(hideTimerRef.current);
+          hideTimerRef.current = setTimeout(() => setUnlocked(false), 4000);
           setPosition(0);
         } else {
           setPosition(next);
@@ -31,6 +33,8 @@ export default function KonamiCode() {
     },
     [position, unlocked]
   );
+
+  useEffect(() => () => clearTimeout(hideTimerRef.current), []);
 
   // Console easter egg
   useEffect(() => {
