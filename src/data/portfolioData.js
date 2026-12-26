@@ -41,9 +41,21 @@ export const education = [
 
 export const experience = [
   {
+    role: "Associate Forward Deployment Engineer",
+    company: "Talview - Bangalore",
+    period: "Jun 2026 - Present",
+    description:
+      "Building customer-facing product workflows and backend services for talent assessment platforms.",
+    achievements: [
+      "Translated operational requirements into technical solutions across backend services, APIs, and platform integrations.",
+      "Contributed to backend development with TypeScript, Node.js, PostgreSQL, and Temporal for scheduling, rescheduling, and cancellation workflows.",
+      "Helped build a Proctor Management System (PMS) for Team Leads, covering proctor pre-onboarding, onboarding, and session management.",
+    ],
+  },
+  {
     role: "Software Developer Intern",
     company: "Talview - Bangalore",
-    period: "Jan 2026 - Present",
+    period: "Jan 2026 - Jun 2026",
     description:
       "Building and enhancing proctoring solutions and AI-powered features for talent assessment platforms.",
     achievements: [
