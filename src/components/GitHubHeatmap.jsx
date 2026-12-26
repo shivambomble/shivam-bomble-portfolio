@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { motion } from "framer-motion";
 
 const USERNAME = "shivambomble";
@@ -63,7 +63,9 @@ export default function GitHubHeatmap({ isDark = true }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [reposError, setReposError] = useState(null);
+  const [activeDay, setActiveDay] = useState(null);
   const [year] = useState(new Date().getFullYear());
+  const gridRef = useRef(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -193,6 +195,42 @@ export default function GitHubHeatmap({ isDark = true }) {
     return positions;
   }, [weeks, contributions]);
 
+  // Key of the single cell in the tab order (roving tabindex).
+  const firstCellKey = useMemo(() => {
+    for (let wi = 0; wi < weeks.length; wi++) {
+      for (let di = 0; di < weeks[wi].length; di++) {
+        if (weeks[wi][di]) return `${wi}-${di}`;
+      }
+    }
+    return null;
+  }, [weeks]);
+
+  const moveFocus = (e) => {
+    const keys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
+    if (!keys.includes(e.key)) return;
+    const active = document.activeElement;
+    if (!active || active.dataset.week === undefined) return;
+    e.preventDefault();
+    const w = Number(active.dataset.week);
+    const d = Number(active.dataset.day);
+    const cells = [...gridRef.current.querySelectorAll("[data-day]")];
+    let target;
+    if (e.key === "ArrowUp") {
+      target = cells.find((c) => +c.dataset.week === w && +c.dataset.day === d - 1);
+    } else if (e.key === "ArrowDown") {
+      target = cells.find((c) => +c.dataset.week === w && +c.dataset.day === d + 1);
+    } else if (e.key === "ArrowRight") {
+      target =
+        cells.find((c) => +c.dataset.week === w + 1 && +c.dataset.day === d) ||
+        cells.find((c) => +c.dataset.week === w + 1);
+    } else {
+      target =
+        cells.find((c) => +c.dataset.week === w - 1 && +c.dataset.day === d) ||
+        [...cells].reverse().find((c) => +c.dataset.week === w - 1);
+    }
+    target?.focus();
+  };
+
   const topRepos = useMemo(
     () =>
       [...repos]
@@ -246,7 +284,11 @@ export default function GitHubHeatmap({ isDark = true }) {
         </h3>
         <div className="heatmap-stats">
           <span className="heatmap-stat">
-            {error ? "Live data unavailable" : `${total.toLocaleString()} contributions in ${year}`}
+            {activeDay
+              ? `${activeDay.count} contribution${activeDay.count === 1 ? "" : "s"} on ${activeDay.date}`
+              : error
+                ? "Live data unavailable"
+                : `${total.toLocaleString()} contributions in ${year}`}
           </span>
         </div>
       </div>
@@ -281,23 +323,33 @@ export default function GitHubHeatmap({ isDark = true }) {
               </div>
 
               {/* Grid */}
-              <div className="heatmap-cells">
+              <div className="heatmap-cells" ref={gridRef} onKeyDown={moveFocus}>
                 {weeks.map((week, wi) => (
                   <div key={wi} className="heatmap-week">
-                    {week.map((day, di) => (
-                      <div
-                        key={di}
-                        className="heatmap-cell"
-                        style={{
-                          backgroundColor: day ? getColor(day.count) : "transparent",
-                        }}
-                        title={
-                          day
-                            ? `${day.count} contribution${day.count === 1 ? "" : "s"} on ${day.date}`
-                            : ""
-                        }
-                      />
-                    ))}
+                    {week.map((day, di) => {
+                      const label = day
+                        ? `${day.count} contribution${day.count === 1 ? "" : "s"} on ${day.date}`
+                        : "";
+                      return (
+                        <div
+                          key={di}
+                          className="heatmap-cell"
+                          data-week={day ? wi : undefined}
+                          data-day={day ? di : undefined}
+                          tabIndex={day && `${wi}-${di}` === firstCellKey ? 0 : undefined}
+                          role={day ? "img" : undefined}
+                          aria-label={day ? label : undefined}
+                          style={{
+                            backgroundColor: day ? getColor(day.count) : "transparent",
+                          }}
+                          title={label}
+                          onMouseEnter={() => day && setActiveDay(day)}
+                          onMouseLeave={() => setActiveDay(null)}
+                          onFocus={() => day && setActiveDay(day)}
+                          onBlur={() => setActiveDay(null)}
+                        />
+                      );
+                    })}
                   </div>
                 ))}
               </div>
@@ -508,7 +560,8 @@ export default function GitHubHeatmap({ isDark = true }) {
           cursor: pointer;
         }
 
-        .heatmap-cell:hover {
+        .heatmap-cell:hover,
+        .heatmap-cell:focus-visible {
           outline: 2px solid rgba(16, 185, 129, 0.5);
           outline-offset: 1px;
           transform: scale(1.3);

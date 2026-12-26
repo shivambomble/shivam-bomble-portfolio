@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import isEditable from "../utils/isEditable";
 
 const SEQUENCE = [
   "ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown",
@@ -13,7 +14,7 @@ export default function KonamiCode() {
 
   const handleKey = useCallback(
     (e) => {
-      if (unlocked) return;
+      if (unlocked || isEditable(e.target)) return;
       const expected = SEQUENCE[position];
       if (e.key === expected) {
         const next = position + 1;

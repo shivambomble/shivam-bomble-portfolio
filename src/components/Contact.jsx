@@ -3,12 +3,16 @@ import { motion } from "framer-motion";
 
 export default function Contact() {
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting || submitted) return;
     const form = e.target;
     const data = new FormData(form);
+    setSubmitting(true);
+    setError(false);
 
     try {
       const response = await fetch("https://formspree.io/f/xkodgvan", {
@@ -19,7 +23,6 @@ export default function Contact() {
 
       if (response.ok) {
         setSubmitted(true);
-        setError(false);
         form.reset();
         setTimeout(() => setSubmitted(false), 4000);
       } else {
@@ -27,6 +30,8 @@ export default function Contact() {
       }
     } catch {
       setError(true);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -36,12 +41,6 @@ export default function Contact() {
         <div className="ct-toast ct-toast-success">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 6L9 17l-5-5"/></svg>
           Message sent successfully!
-        </div>
-      )}
-      {error && !submitted && (
-        <div className="ct-toast ct-toast-error">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-          Failed to send. Try again.
         </div>
       )}
       <form className="ct-form" onSubmit={handleSubmit}>
@@ -97,11 +96,11 @@ export default function Contact() {
         <motion.button
           type="submit"
           className="ct-submit"
-          disabled={submitted}
-          whileHover={!submitted ? { scale: 1.02 } : {}}
-          whileTap={!submitted ? { scale: 0.97 } : {}}
+          disabled={submitting || submitted}
+          whileHover={!submitting && !submitted ? { scale: 1.02 } : {}}
+          whileTap={!submitting && !submitted ? { scale: 0.97 } : {}}
         >
-          {submitted ? "Sent!" : "Send Message"}
+          {submitted ? "Sent!" : submitting ? "Sending..." : "Send Message"}
         </motion.button>
       </form>
 
@@ -167,12 +166,6 @@ export default function Contact() {
           background: rgba(16, 185, 129, 0.1);
           border: 1px solid rgba(16, 185, 129, 0.2);
           color: #10b981;
-        }
-
-        .ct-toast-error {
-          background: rgba(239, 68, 68, 0.1);
-          border: 1px solid rgba(239, 68, 68, 0.2);
-          color: #f87171;
         }
 
         .ct-submit {

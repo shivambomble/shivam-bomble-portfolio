@@ -8,7 +8,9 @@ const CURSOR_HAND = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 
 export default function CustomCursor() {
   useEffect(() => {
-    if ("ontouchstart" in window) return;
+    // Skip only when the main input is touch. Hybrid devices (touchscreen
+    // laptops with a mouse or trackpad) keep the custom cursor.
+    if (window.matchMedia("(pointer: coarse)").matches) return;
 
     const style = document.createElement("style");
     style.id = "custom-cursor-style";

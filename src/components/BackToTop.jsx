@@ -1,10 +1,18 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 export default function BackToTop() {
   const [show, setShow] = useState(false);
+  const showRef = useRef(false);
 
   useEffect(() => {
-    const onScroll = () => setShow(window.scrollY > 600);
+    const onScroll = () => {
+      const next = window.scrollY > 600;
+      // Only re-render when the button appears or disappears.
+      if (next !== showRef.current) {
+        showRef.current = next;
+        setShow(next);
+      }
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);

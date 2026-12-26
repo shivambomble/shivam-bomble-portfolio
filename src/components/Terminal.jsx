@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { motion } from "framer-motion";
 import {
   personalInfo,
   education,
@@ -660,6 +659,13 @@ export default function Terminal() {
             min-height: 40px;
           }
           .tp-footer { flex-direction: column; align-items: center; gap: 4px; }
+        }
+
+        @media (max-width: 480px) {
+          .tp-header { padding: 10px 12px; gap: 8px; }
+          .tp-header-name { font-size: 0.85rem; white-space: nowrap; }
+          .tp-header-right { gap: 10px; }
+          .tp-header-link { font-size: 0.72rem; white-space: nowrap; }
         }
       `}</style>
     </div>

@@ -74,6 +74,8 @@ export default function Testimonials() {
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
+      onFocus={() => setIsPaused(true)}
+      onBlur={() => setIsPaused(false)}
     >
       <h3 className="testimonials-heading">What People Say</h3>
 
@@ -289,7 +291,8 @@ export default function Testimonials() {
           .testimonials-content { min-height: 300px; }
           .testimonial-card { padding: 24px 16px; }
           .testimonial-text { font-size: 0.88rem; }
-          .testimonials-arrow { display: none; }
+          .testimonials-track { gap: 8px; }
+          .testimonials-arrow { width: 32px; height: 32px; }
         }
       `}</style>
     </motion.div>

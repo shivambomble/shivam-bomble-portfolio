@@ -20,6 +20,7 @@ export default function DinoGame() {
   });
 
   const gameRef = useRef(null);
+  const scoreRef = useRef(0);
 
   const initGame = useCallback(() => {
     gameRef.current = {
@@ -167,7 +168,13 @@ export default function DinoGame() {
     g.dist += g.speed * 0.02;
     g.groundOffset += g.speed;
     g.cloudOffset += g.speed;
-    setScore(Math.floor(g.dist));
+    // The canvas draws the score every frame; only update React state when the
+    // whole number changes, not on every animation frame.
+    const whole = Math.floor(g.dist);
+    if (whole !== scoreRef.current) {
+      scoreRef.current = whole;
+      setScore(whole);
+    }
 
     // Dino physics
     const d = g.dino;
@@ -288,6 +295,7 @@ export default function DinoGame() {
 
   const startGame = useCallback(() => {
     initGame();
+    scoreRef.current = 0;
     setScore(0);
     setGameState("playing");
   }, [initGame]);
@@ -297,7 +305,8 @@ export default function DinoGame() {
     const handleKey = (e) => {
       // Never swallow keys meant for the terminal, contact form or palette
       if (!isVisible || isEditable(e.target)) return;
-      if (gameState === "over" && (e.key === " " || e.key === "Enter")) {
+      const startKey = e.key === " " || e.key === "Enter" || e.key === "ArrowUp";
+      if ((gameState === "idle" || gameState === "over") && startKey) {
         e.preventDefault();
         startGame();
         return;
@@ -335,7 +344,7 @@ export default function DinoGame() {
   return (
     <div className="dg-section">
       <h2 className="dg-heading">
-        <span className="dg-emoji">...</span>
+        <span className="dg-emoji" aria-hidden="true">🦖</span>
         Dino Runner
       </h2>
       <p className="dg-sub">Space / Up to jump | Down to duck</p>
@@ -356,7 +365,7 @@ export default function DinoGame() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
               >
-                <span className="dg-overlay-text">Press SPACE to start</span>
+                <span className="dg-overlay-text">Press SPACE or tap to start</span>
               </motion.div>
             </div>
           )}
@@ -376,13 +385,26 @@ export default function DinoGame() {
           )}
         </div>
 
-        {/* Mobile controls */}
+        {/* Touch controls */}
         <div className="dg-mobile">
-          <button className="dg-mobile-btn" onTouchStart={() => {
-            const g = gameRef.current;
-            if (g && !g.dino.jumping) { g.dino.vy = JUMP_FORCE; g.dino.jumping = true; }
-          }}>
-            JUMP
+          <button
+            type="button"
+            className="dg-mobile-btn"
+            onPointerDown={(e) => {
+              e.preventDefault();
+              if (gameState !== "playing") {
+                startGame();
+                return;
+              }
+              const g = gameRef.current;
+              if (g && !g.dino.jumping) {
+                g.dino.vy = JUMP_FORCE;
+                g.dino.jumping = true;
+                g.dino.crouching = false;
+              }
+            }}
+          >
+            {gameState === "playing" ? "JUMP" : "START"}
           </button>
         </div>
       </div>
@@ -401,7 +423,7 @@ export default function DinoGame() {
           margin-bottom: 6px;
         }
 
-        .dg-emoji { font-size: 1rem; color: rgba(255,255,255,0.2); font-family: monospace; }
+        .dg-emoji { font-size: 1.2rem; line-height: 1; }
 
         .dg-sub {
           color: rgba(255, 255, 255, 0.25);
@@ -496,7 +518,7 @@ export default function DinoGame() {
           -webkit-tap-highlight-color: transparent;
         }
 
-        @media (max-width: 640px) {
+        @media (max-width: 640px), (hover: none) and (pointer: coarse) {
           .dg-mobile { display: block; margin-top: 8px; }
         }
       `}</style>

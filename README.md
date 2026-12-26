@@ -1,16 +1,47 @@
-# React + Vite
+# Shivam Bomble — Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Personal portfolio site for Shivam Bomble. It looks like a terminal and has these parts:
 
-Currently, two official plugins are available:
+- A terminal where you can type commands (`help`, `about`, `education`, `experience`, `skills`, `contact`, `resume`, and a few easter eggs).
+- Sections for projects, GitHub activity, LinkedIn posts, recommendations, and contact.
+- A small Dino game next to the contact form.
+- Extras: command palette (Ctrl/Cmd + K), Konami code, custom cursor, and a back-to-top button.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Tech stack
 
-## React Compiler
+- [React](https://react.dev/) 19
+- [Vite](https://vite.dev/) 8
+- [framer-motion](https://www.framer.com/motion/) for animations
+- [oxlint](https://oxc.rs/) for linting
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Scripts
 
-## Expanding the Oxlint configuration
+```bash
+npm install       # install dependencies
+npm run dev       # start the dev server
+npm run build     # build for production (output in dist/)
+npm run preview   # preview the production build
+npm run lint      # run oxlint
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Project structure
+
+```
+src/
+  components/     UI sections and extras (Terminal, Projects, DinoGame, ...)
+  data/           portfolioData.js — personal info, education, experience, skills
+  utils/          shared helpers (isEditable.js)
+  App.jsx         page layout
+  index.css       base styles
+public/           static files (favicon)
+```
+
+## Data
+
+Edit `src/data/portfolioData.js` to change the personal info, education, experience, and skills.
+
+The contact form points to Formspree. To use your own form, change the URL in `src/components/Contact.jsx`.
+
+## Deploy
+
+The site is a static build. Run `npm run build` and host the `dist/` folder on any static host (Netlify, Vercel, GitHub Pages, Cloudflare Pages, and others).

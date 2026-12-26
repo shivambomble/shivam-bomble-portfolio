@@ -88,7 +88,7 @@ export const experience = [
 
 export const skills = {
   Languages: ["Python", "TypeScript", "JavaScript", "SQL", "HTML/CSS"],
-  "Frameworks & Tools": ["React.js", "Node.js", "FastAPI", "GraphQL (Hasura)", "Docker"],
+  "Frameworks & Tools": ["React.js", "Node.js", "FastAPI", "GraphQL (Hasura)"],
   "AI & Machine Learning": ["PyTorch", "TensorFlow", "Scikit-learn", "Langfuse", "NLP", "RAG"],
   "Cloud & DevOps": ["AWS (S3/Lambda/DynamoDB)", "Git", "Docker", "Supabase"],
   "Data Engineering": ["Pandas", "NumPy", "ETL Pipelines", "Label Studio"],
